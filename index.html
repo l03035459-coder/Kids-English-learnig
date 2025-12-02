@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kids English Learning App</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', sans-serif;
+      background: linear-gradient(#ffd9f7, #d5b3ff);
+      margin: 0;
+      padding: 0;
+    }
+    .screen { display: none; padding: 20px; text-align: center; }
+    .active { display: block; }
+
+    h1, h2 { color: #5a2dff; text-shadow: 2px 2px #ffffff; }
+
+    .btn {
+      padding: 15px 20px;
+      background: #9b5aff;
+      border: none;
+      color: white;
+      border-radius: 15px;
+      font-size: 22px;
+      cursor: pointer;
+      margin: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+      transition: 0.2s;
+    }
+    .btn:hover {
+      background: #7f3dff;
+      transform: scale(1.05);
+    }
+
+    .word-box {
+      background: #fff8b3;
+      padding: 25px;
+      border-radius: 20px;
+      font-size: 34px;
+      font-weight: bold;
+      margin: 20px auto;
+      width: 60%;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; max-width: 420px; margin: auto; }
+
+    #scoreEA, #scoreAE { font-size: 24px; font-weight: bold; color: #7a3cff; }
+
+    .feedback {
+      font-size: 26px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MENU PAGE -->
+  <div id="menu" class="screen active">
+    <h1>🌟 Kids English Learning 🌟</h1>
+    <button class="btn" onclick="goTo('engToAr')">English ➜ Arabic</button>
+    <button class="btn" onclick="goTo('arToEng')">Arabic ➜ English</button>
+  </div>
+
+  <!-- English to Arabic PAGE -->
+  <div id="engToAr" class="screen">
+    <h2>English ➜ Arabic</h2>
+    <div id="scoreEA">Score: 0</div>
+    <div class="word-box" id="wordEA">Word</div>
+    <div class="options" id="optionsEA"></div>
+    <div id="feedbackEA" class="feedback"></div>
+    <button class="btn" onclick="skipEA()">Skip ⏭</button>
+    <button class="btn" onclick="goTo('menu')">Back</button>
+  </div>
+
+  <!-- Arabic to English PAGE -->
+  <div id="arToEng" class="screen">
+    <h2>Arabic ➜ English</h2>
+    <div id="scoreAE">Score: 0</div>
+    <div class="word-box" id="wordAE">كلمة</div>
+    <div class="options" id="optionsAE"></div>
+    <div id="feedbackAE" class="feedback"></div>
+    <button class="btn" onclick="skipAE()">Skip ⏭</button>
+    <button class="btn" onclick="goTo('menu')">Back</button>
+  </div>
+
+  <script>
+    const data = [
+      { en: "Apple", ar: "تفاحة" }, { en: "Dog", ar: "كلب" }, { en: "Cat", ar: "قطة" },
+      { en: "Sun", ar: "شمس" }, { en: "Car", ar: "سيارة" }, { en: "Ball", ar: "كرة" },
+      { en: "Bird", ar: "عصفور" }, { en: "House", ar: "منزل" }, { en: "School", ar: "مدرسة" },
+      { en: "Milk", ar: "حليب" }, { en: "Water", ar: "ماء" }, { en: "Book", ar: "كتاب" },
+      { en: "Pen", ar: "قلم" }, { en: "Tree", ar: "شجرة" }, { en: "Flower", ar: "زهرة" },
+      { en: "Chair", ar: "كرسي" }, { en: "Table", ar: "طاولة" }, { en: "Door", ar: "باب" },
+      { en: "Baby", ar: "طفل" }, { en: "Father", ar: "أب" }
+    ];
+
+    let scoreEA = 0, scoreAE = 0;
+
+    function goTo(page) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(page).classList.add('active');
+      if (page === 'engToAr') loadEngToAr();
+      if (page === 'arToEng') loadArToEng();
+    }
+
+    function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+    function getUniqueOptions(correct, list, key) {
+      let opts = new Set([correct]);
+      while (opts.size < 4) {
+        let random = list[Math.floor(Math.random()*list.length)][key];
+        opts.add(random);
+      }
+      return shuffle([...opts]);
+    }
+
+    // ============ EN ➜ AR ============
+    let currentEA;
+
+    function loadEngToAr() {
+      currentEA = data[Math.floor(Math.random()*data.length)];
+      document.getElementById('wordEA').innerText = currentEA.en;
+      document.getElementById('feedbackEA').innerText = '';
+      document.getElementById('scoreEA').innerText = `Score: ${scoreEA}`;
+
+      let options = getUniqueOptions(currentEA.ar, data, 'ar');
+
+      document.getElementById('optionsEA').innerHTML =
+        options.map(op => `<button class='btn' onclick=\"checkEA('${op}')\">${op}</button>`).join('');
+    }
+
+    function checkEA(ans) {
+      if (ans === currentEA.ar) {
+        document.getElementById('feedbackEA').innerText = '✔ ممتاز!';
+        scoreEA++;
+      } else {
+        document.getElementById('feedbackEA').innerText = '❌ خطأ — جرّب تاني';
+      }
+      setTimeout(loadEngToAr, 900);
+    }
+
+    function skipEA() { loadEngToAr(); }
+
+    // ============ AR ➜ EN ============
+    let currentAE;
+
+    function loadArToEng() {
+      currentAE = data[Math.floor(Math.random()*data.length)];
+      document.getElementById('wordAE').innerText = currentAE.ar;
+      document.getElementById('feedbackAE').innerText = '';
+      document.getElementById('scoreAE').innerText = `Score: ${scoreAE}`;
+
+      let options = getUniqueOptions(currentAE.en, data, 'en');
+
+      document.getElementById('optionsAE').innerHTML =
+        options.map(op => `<button class='btn' onclick=\"checkAE('${op}')\">${op}</button>`).join('');
+    }
+
+    function checkAE(ans) {
+      if (ans === currentAE.en) {
+        document.getElementById('feedbackAE').innerText = '✔ ممتاز!';
+        scoreAE++;
+      } else {
+        document.getElementById('feedbackAE').innerText = '❌ خطأ — جرّب تاني';
+      }
+      setTimeout(loadArToEng, 900);
+    }
+
+    function skipAE() { loadArToEng(); }
+
+  </script>
+</body>
+</html>
